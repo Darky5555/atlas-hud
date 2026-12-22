@@ -1,63 +1,51 @@
+export type SkinId = 'atlas' | 'violet' | 'sunrise'
+
+/** How far a job is: what the background draws. */
+export type Progress = {
+  /** Files read, 0 to 4. */
+  files: number
+  /** Changes made, in thirds: 0 to 3. */
+  edits: number
+  /** Share of the tests that pass, 0 to 1. */
+  tests: number
+  isBroken: boolean
+}
+
+export type IconName =
+  | 'think' | 'look' | 'edit' | 'test' | 'web' | 'run' | 'save' | 'agent'
+  | 'works' | 'broke' | 'heal' | 'you' | 'live'
+
+/** What Claude is doing, or how it went, in a few words. */
+export type Line = { icon: IconName; text: string; sub?: string }
+
 export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
-export type Usage = {
-  contextPercent?: number
-  contextTokens?: number
-  contextWindow: number
-  limits: Limit[]
-  costUsd?: number
-  // Samples of each limit over time, used for the burn-rate projection.
-  samples: { at: number; kind: string; pct: number }[]
-  // Thresholds already toasted, keyed "<kind>@<resetsAt>".
-  alerted: Record<string, number>
-}
+export type JobState = 'work' | 'you' | 'broke' | 'done' | 'live'
 
-export type Task = {
-  id: string
-  subject: string
-  status: 'pending' | 'in_progress' | 'completed'
-}
+/** Another session on this computer. */
+export type Job = { name: string; state: JobState; at: number }
 
-export type Decision = {
-  id: string
-  text: string
-  status: 'proposed' | 'kept'
-  at: number
-}
+/** The skin in force, and how smooth the Career Atlas launch plays. Kept for every session. */
+export type Look = { skin: SkinId | 'off'; fps: 30 | 60 }
 
-export type Step = {
-  kind: 'test' | 'build' | 'check' | 'commit' | 'push' | 'install' | 'git' | 'command'
-  label: string
-  ok: boolean
-}
+/** The job drawn in the background: where it stands, and where it stood before the last change. */
+export type Scene = { now: Progress; was: Progress; job: number; shipped: number; isShipped: boolean; isSaved: boolean }
 
-export type Turn = {
-  id: string
-  at: number
-  durationMs: number
-  edited: string[]
-  created: string[]
-  reads: number
-  searches: number
-  steps: Step[]
-  tests?: { passed: number; failed: number }
-  isVerified: boolean
-  claimsDone: boolean
-  lines: string[]
-  explain?: string
-  explainNote?: string
-}
+/** A launch or a blast that is playing. */
+export type Show = { kind: 'ship' | 'bug'; id: number; until: number; job: number; isPreview: boolean }
 
-export type Tab = 'usage' | 'tasks' | 'decisions' | 'changes'
+export type Usage = { limits: Limit[]; chatPercent?: number; alerted: Record<string, number> }
 
 declare module 'claude-code' {
   interface PluginState {
     'atlas-hud': {
+      look: Shaped<Look>
+      scene: Shaped<Scene>
+      show: Shaped<Show | null>
+      line: Shaped<(Line & { isLive: boolean }) | null>
+      waiting: Shaped<Line | null>
       usage: Shaped<Usage>
-      tasks: Shaped<Task[]>
-      decisions: Shaped<Decision[]>
-      turns: Shaped<Turn[]>
-      tab: Tab
+      others: Shaped<{ now: number; jobs: Job[] }>
     }
   }
 }

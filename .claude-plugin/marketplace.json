@@ -1,5 +1,13 @@
 {
   "name": "atlas-hud",
-  "owner": { "name": "darky5555" },
-  "plugins": [{ "name": "atlas-hud", "source": "./" }]
+  "owner": {
+    "name": "darky5555"
+  },
+  "plugins": [
+    {
+      "name": "atlas-hud",
+      "source": "./"
+    }
+  ],
+  "description": "Atlas HUD, skins for Claude that show the work."
 }

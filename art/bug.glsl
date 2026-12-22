@@ -12,9 +12,13 @@ vec3 burn(float h) {
   c = mix(c, vec3(1.9, 1.25, 0.5), ss(0.62, 0.95, v));
   return mix(c, vec3(2.3, 2.2, 2.1), ss(0.95, 1.35, v));
 }
-// The background picture is 1000 by 586, scaled to cover the window from the bottom middle.
+// The background picture is 1000 by 586 and covers the window from the bottom
+// middle; the map slides to stay in view (FIT in hooks/scene.ts: keep the two the same).
 float unit() { return max(size.x / 1000.0, size.y / 586.0) / size.y; }
-vec2 place() { return vec2(size.x / size.y * 0.5 + (x - 500.0) * unit(), 1.0 + (y - 586.0) * unit()); }
+vec2 place() {
+  float A = size.x / size.y, a = clamp(floor(A * 20.0) / 20.0, 0.4, 2.8), side = max(0.0, 500.0 - 293.0 * a), top = kind > 1.5 ? 0.0 : 0.5 * max(0.0, 586.0 - 1000.0 / a);
+  return vec2(A * 0.5 + (x - 500.0 - side) * unit(), 1.0 + (y + top - 586.0) * unit());
+}
 float since() { return time - (kind > 1.5 ? 0.5 : 0.0); }
 
 //@picture { fps: 60 }

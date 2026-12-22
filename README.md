@@ -1,37 +1,51 @@
 # Atlas HUD
 
-A Claude Code mod in a dark Deep Space theme: ink panels, teal and gold accents. One pane (`/hud`) with four tabs:
+Skins for Claude Code's desktop app that show the work instead of just decorating it.
 
-- **Usage**: 5-hour and weekly limit gauges with reset times and a pace projection, context-window fill, session cost. Toasts at 75% and 90%, and when one turn uses more than 5% of a limit. The same numbers sit in the status line.
-- **Tasks**: Claude's own task list, live, with in-progress items first.
-- **Decisions**: decisions Claude proposes (in a hidden comment at the end of a reply), which you Keep or Drop.
-- **Changes**: a plain-English summary of each turn: files changed, tests passed and failed, builds, commits, pushes, and whether anything was run to check the change.
+- **The background is the job.** Files Claude reads light up stars, changes join them, passing tests fill in the rest. A failing test blows it up, and a fix puts it back together.
+- **One row above the message box** says what Claude is doing in plain words, which other project needs you, and how much of your plan is left.
+- **A hand-drawn icon beside each step**, so you can skim a long answer by its left edge.
+- **A launch when you ship.** It plays behind the chat for about eight seconds, only after a push to `main` or a deploy went through.
 
-Each turn that used tools also gets a summary card in the transcript, with an "Explain in plain English" button that asks Haiku only when pressed. Tool rows get small tags (EDIT, TEST, PUSH and so on).
+There is no panel, no popup and nothing to click.
 
-## Token cost
+## Skins
 
-- Gauges, tasks, cards, badges, toasts: zero tokens. They are drawn from data the engine already has.
-- Decision proposals: one system-prompt line, about 45 tokens per turn, served from the prompt cache after the first turn.
-- Compaction guard: open tasks and kept decisions are added to the compaction instructions, once per compaction.
-- Explain button: about 300 tokens of Haiku per press, shown on the card.
+| Skin | Shipping | A bug |
+| --- | --- | --- |
+| Career Atlas | a rocket launch | a planet blows up |
+| Ultraviolet | a slingshot around a black hole | a star goes |
+| Sunrise | a climb into the dawn | a strike on the horizon |
 
-## Install
+| Type | To |
+| --- | --- |
+| `/skin` | go to the next skin |
+| `/skin atlas`, `violet`, `sunrise` | pick one |
+| `/skin off` | go back to plain Claude; the row and icons stay |
+| `/skin launch`, `/skin bug` | play the animation without shipping or breaking anything |
+| `/skin 30`, `/skin 60` | play the Career Atlas launch at 30 or 60 frames a second |
 
-At the prompt of a Claude Code terminal session:
+The pick is saved, and every open session on the computer follows within 15 seconds.
 
+## What it counts
+
+- **Shipping** is a push that lands on `main`, `master` or `production`, a production deploy, or a merged pull request. A rejected push, a push with nothing new, and a deploy left running in the background do not count.
+- **Broken** is a failing test or build. A command that was declined, timed out or could not be found is not a failure.
+- **"Done"** says "not tested" when files changed and no test passed after them.
+
+## Limits
+
+- The launches need the desktop app and a graphics chip that can keep up. Otherwise, or with Reduce Motion on, a simpler drawing shows.
+- Projects on another computer or in the cloud do not show in the row. Only sessions on the same computer do.
+
+## Working on it
+
+```bash
+claude plugin validate .
 ```
-/plugin install atlas-hud --marketplace darky5555/atlas-hud
+
+```bash
+claude plugin test .
 ```
 
-Answer `y` to add the marketplace, then pick a scope (user scope is first).
-
-From a shell:
-
-```
-claude plugin install atlas-hud --marketplace darky5555/atlas-hud
-```
-
-In the Claude desktop app: click + next to the prompt box, then Plugins, Add marketplace with `darky5555/atlas-hud`, then Add plugin.
-
-Then type `/hud` to open the pane.
+`hooks/register.tsx` says which part answers which event, `flow.ts` holds what happens, `work.ts` turns commands into plain words, `scene.ts` draws the background and `row.tsx` the row. The launches are written in `art/*.glsl`; `node art/build.mjs` turns them into `hooks/shaders/`, and `node art/preview.mjs > preview.html` plays them in a browser.

@@ -1,7 +1,9 @@
 {
   "name": "atlas-hud",
-  "version": "0.1.0",
-  "author": { "name": "darky5555" },
-  "description": "Usage gauges, task checklist, decisions log and plain-English change cards in a dark Deep Space theme.",
+  "version": "0.3.0",
+  "author": {
+    "name": "darky5555"
+  },
+  "description": "Skins for Claude that show the work: a live background, hand-drawn icons, one row with what is happening, what needs you and your usage, and a launch when you ship.",
   "types": "./types/index.d.ts"
 }
