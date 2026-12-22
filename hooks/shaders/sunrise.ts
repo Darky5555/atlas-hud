@@ -58,7 +58,7 @@ function puff(p: vec2): number {
 }
 
 function shown(): number {
-  return ss(0, 0.4, time) * ss(8.35, 7.6, time)
+  return ss(0, 0.4, time) * ss(8.4, 7.5, time)
 }
 
 // The part of the window the chat fills, left to right, 0 to 1. The prompt box

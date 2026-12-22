@@ -74,10 +74,10 @@ export const plainLook = (id: SkinId): ThemeSetArgs => ({
   backdrop: { scene: id, glass: { blur: 0, tint: SKINS[id].page, opacity: 0.25 } },
 })
 
-/** The whole look. Words sit on a dark ground, thin enough to see a launch through and thick enough to read over one. */
+/** The whole look. Words sit on a dark ground, thick enough to read over a launch. The app drops a style whose words could fall under 3:1, and it seems to reckon with a light background, so this stays well above that even over white. */
 export const fullLook = (id: SkinId): ThemeSetArgs => {
   const p = SKINS[id]
-  const ground: Hex = `${p.win}99`
+  const ground: Hex = `${p.win}cc`
   return {
     ...plainLook(id),
     style: {

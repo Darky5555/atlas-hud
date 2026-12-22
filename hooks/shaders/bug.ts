@@ -115,7 +115,7 @@ const show = picture(({ uv: uv }) => {
     }
   }
   c = vec3(1 - exp(-max(c, 0) * 1.35))
-  return vec4(vec4(c, clamp(max(al, max(c.r, max(c.g, c.b))), 0, 1)) * ss(2.6, 1.9, t))
+  return vec4(vec4(c, clamp(max(al, max(c.r, max(c.g, c.b))), 0, 1)) * ss(2.7, 1.9, t))
 })
 
 // Pieces thrown out, each in its own box: where it is, and which way it goes.

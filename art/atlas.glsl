@@ -78,7 +78,7 @@ vec3 pay(float x0) {
 }
 
 vec3 tone(vec3 c) { return pow(1.0 - exp(-max(c, 0.0) * 1.28), vec3(0.88)); }
-float shown() { return ss(0.0, 0.35, time) * ss(8.35, 7.6, time); }
+float shown() { return ss(0.0, 0.35, time) * ss(8.4, 7.5, time); }
 float shrink(float u) { return 0.86 / (1.0 + 11.0 * pow(u, 1.6)); }
 vec2 place(float A, float ex) { return time < 3.9 ? vec2(ex, baseY()) : arc(flown(), A, ex); }
 

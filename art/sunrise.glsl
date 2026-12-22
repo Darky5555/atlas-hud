@@ -3,7 +3,7 @@
 //@use noise
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
 float puff(vec2 p) { return 0.6 * (1.0 - abs(2.0 * cloud_at(p / 8.0).x - 1.0)) + 0.4 * (1.0 - abs(2.0 * cloud_at(p / 4.0 + 0.31).y - 1.0)); }
-float shown() { return ss(0.0, 0.4, time) * ss(8.35, 7.6, time); }
+float shown() { return ss(0.0, 0.4, time) * ss(8.4, 7.5, time); }
 // The part of the window the chat fills, left to right, 0 to 1. The prompt box
 // sits in its middle, so where the two ends do not add up, a panel is open
 // beside the chat, solid, and the scene keeps clear of it.

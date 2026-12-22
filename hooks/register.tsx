@@ -96,7 +96,7 @@ export const register: Register = on => {
     const isBug = playing?.kind === 'bug'
     // A preview of the blast breaks the drawing for as long as it plays.
     const view = isBug && playing.isPreview ? { ...s, was: { ...s.now, files: 4, isBroken: false }, now: { ...s.now, files: 4, isBroken: true } } : s
-    const source = sceneSvg(skin, { ...view.now, was: view.was, job: view.job, shipped: view.shipped }, { isLaunching: playing?.kind === 'ship', side: e.surface === 'mobile' })
+    const source = sceneSvg(skin, { ...view.now, was: view.was, job: view.job, shipped: view.shipped }, { isLaunching: playing?.kind === 'ship', isBlast: isBug, side: e.surface === 'mobile' })
     const alt = `${SKINS[skin].name}: ${view.now.isBroken ? 'something is broken' : view.now.tests >= 1 ? 'the tests pass' : 'the job so far'}`
     const still = <Svg source={source} alt={alt} />
     if (!playing) return still

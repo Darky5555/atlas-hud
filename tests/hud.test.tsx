@@ -1,5 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { On, RenderInput } from 'claude-code'
+import { sceneSvg } from '../hooks/scene'
 
 const NOW = Date.parse('2026-12-22T12:00:00Z')
 
@@ -93,7 +94,7 @@ test('a job from first read to launch', async ($, on) => {
   await $.tool.call({ tool: 'Bash', command: 'npm test' })
   expect(await says('1 test fails')).toBe(true)
   expect(await shader()).toBe('hooks/shaders/bug.ts')
-  await w.clock.advance(6000)
+  await w.clock.advance(9000)
   expect(await shader()).toBe(undefined)
   expect(await drawing()).toContain('#ff5e4d')
 
@@ -107,7 +108,7 @@ test('a job from first read to launch', async ($, on) => {
   expect(await says('Shipped')).toBe(true)
   expect(await shader()).toBe('hooks/shaders/atlas.ts')
   await $.turn.complete(done('t1'))
-  await w.clock.advance(9000)
+  await w.clock.advance(14_000)
   expect(await shader()).toBe(undefined)
   expect((w.store.get('job:me')) as object).toMatchObject({ name: 'atlas', state: 'live', about: 'fix the map' })
 })
@@ -186,9 +187,24 @@ test('/skin launch and bug only play: the job stays as it was', async ($, on) =>
   for (const word of ['launch', 'bug']) {
     await $.command.run({ command: 'skin', args: word } as never)
     expect(await back.find({ type: 'Shader' })).toBeDefined()
-    await w.clock.advance(9000)
+    // Still up while the app is slow to start it, then gone.
+    await w.clock.advance(word === 'launch' ? 12_000 : 7000)
+    expect(await back.find({ type: 'Shader' })).toBeDefined()
+    await w.clock.advance(2000)
     expect(await back.find({ type: 'Shader' })).toBe(undefined)
     expect((await back.find({ type: 'Svg' }))?.props.source).toBe(before)
+  }
+})
+
+test('details stay behind the words for a big moment only', () => {
+  const now = { files: 4, edits: 2, tests: 0.5, isBroken: false }
+  const bad = { ...now, isBroken: true }
+  for (const skin of ['atlas', 'violet', 'sunrise'] as const) {
+    const isPlain = (v: typeof now, was: typeof now) => sceneSvg(skin, { ...v, was, job: 0, shipped: 2 }).includes('.seen{display:none}')
+    expect(isPlain(now, { ...now, files: 1 })).toBe(true)
+    expect(isPlain(bad, bad)).toBe(true)
+    expect(isPlain(bad, now)).toBe(false)
+    expect(isPlain({ ...now, tests: 1 }, now)).toBe(false)
   }
 })
 

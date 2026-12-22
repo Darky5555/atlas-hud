@@ -3,7 +3,7 @@
 // out once. Each frame only colors what each bent ray hits.
 //@use noise
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
-float shown() { return ss(0.0, 0.5, time) * ss(8.35, 7.6, time); }
+float shown() { return ss(0.0, 0.5, time) * ss(8.4, 7.5, time); }
 // The part of the window the chat fills, left to right, 0 to 1. The prompt box
 // sits in its middle, so where the two ends do not add up, a panel is open
 // beside the chat, solid, and the scene keeps clear of it.

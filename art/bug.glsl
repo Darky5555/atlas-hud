@@ -50,7 +50,7 @@ vec4 draw(vec2 uv) {
     if (kind > 1.5) { float gd = ss(0.012, -0.012, p.y - b.y - 0.008); c *= mix(0.28, 1.0, gd); al *= gd; }
   }
   c = 1.0 - exp(-max(c, 0.0) * 1.35);
-  return vec4(c, clamp(max(al, max(c.r, max(c.g, c.b))), 0.0, 1.0)) * ss(2.6, 1.9, t);
+  return vec4(c, clamp(max(al, max(c.r, max(c.g, c.b))), 0.0, 1.0)) * ss(2.7, 1.9, t);
 }
 // Pieces thrown out, each in its own box: where it is, and which way it goes.
 vec4 bit(float n) {

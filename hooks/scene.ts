@@ -2,7 +2,9 @@
 // read light the small stars, changes join them up, passing tests fill the
 // rest, and a failing test breaks it. A drawing is a whole SVG document, made
 // again only when the job moves on, so what is new since the last one (`was`)
-// is what moves, once.
+// is what moves, once. The drawing lies behind the words, so its details show
+// for a big moment only (see `isMoment`) and then fade: between moments the
+// background is one plain color.
 
 import type { Progress, SkinId } from '../types'
 
@@ -91,6 +93,7 @@ const CSS = `*{transform-box:view-box}.pop{transform-origin:var(--x) var(--y);an
 .late{animation:late .2s .3s both}@keyframes late{from{opacity:0}}
 .slide{animation:slide .7s cubic-bezier(.3,0,.2,1) both}@keyframes slide{from{transform:translateY(var(--from))}}
 .fly{opacity:0;offset-rotate:auto 90deg;animation:fly 3s .9s cubic-bezier(.6,0,.75,.75)}@keyframes fly{0%{offset-distance:0%;opacity:1}99%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.seen{animation:seen 1.6s 3.4s ease-in both}@keyframes seen{to{opacity:0}}
 .trail{opacity:0;stroke-dasharray:1;animation:trail 5s .9s cubic-bezier(.6,0,.75,.75)}@keyframes trail{0%{stroke-dashoffset:1;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{opacity:0}}`
 
 /**
@@ -120,7 +123,7 @@ function atlas(v: View) {
     const a = (deg * Math.PI) / 180
     return `${(500 + r * Math.sin(a)).toFixed(1)} ${(1700 - r * Math.cos(a)).toFixed(1)}`
   }
-  let s = `<rect width="1000" height="586" fill="#0f1521"/><g fill="none" stroke="#1a2537" stroke-width="1.5">`
+  let s = `<rect width="1000" height="586" fill="#0f1521"/>${SEEN}<g fill="none" stroke="#1a2537" stroke-width="1.5">`
   for (const r of [1220, 1330, 1440, 1550, 1660]) s += `<circle cx="500" cy="1700" r="${r}"/>`
   for (let i = 0; i < 11; i++) s += `<path d="M${polar(1100, -25 + i * 5)}L${polar(1760, -25 + i * 5)}"/>`
   s += '</g>'
@@ -160,7 +163,7 @@ function atlas(v: View) {
     const isBad = v.isBroken && i === Math.min(lit, 29)
     strip += `<rect class="${isLit ? fresh(i, had, 'late') : ''}" x="${(i * 33.4).toFixed(1)}" width="31.4" height="5" fill="${isBad ? '#ff5e4d' : isLit ? PAY[Math.min(5, Math.floor(i / 5))] : '#2b3a56'}"${isLit || isBad ? '' : ' opacity=".45"'}/>`
   }
-  return `${s}<g class="t">${strip}</g>`
+  return `${s}</g><g class="t">${strip}</g>`
 }
 
 function violet(v: View) {
@@ -169,7 +172,7 @@ function violet(v: View) {
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${a}"/><ellipse cx="${x}" cy="${y}" rx="${r * 1.75}" ry="${(r * 0.42).toFixed(1)}" fill="none" stroke="${b}" stroke-width="3" transform="rotate(-15 ${x} ${y})"/>`
   const bands = `<path d="M185 236q28-9 55 0t55 0v14q-28 9-55 0t-55 0zM185 272q28-7 55 0t55 0v12q-28 7-55 0t-55 0z" fill="#7d57e8"/>`
   const hoop = `<ellipse rx="84" ry="21" fill="none" stroke="#463279" stroke-width="7"/>${v.tests > 0 ? `<ellipse class="${v.tests > v.was.tests ? 'late' : ''}" pathLength="1" rx="84" ry="21" fill="none" stroke="${v.isBroken ? '#ff5e4d' : '#c9f25a'}" stroke-width="7" stroke-dasharray="${v.tests.toFixed(3)} 2"/>` : ''}`
-  let s = '<rect width="1000" height="586" fill="#1b1133"/>'
+  let s = `<rect width="1000" height="586" fill="#1b1133"/>${SEEN}`
   const next = random(23)
   for (let i = 0; i < 40; i++) s += `<circle cx="${(next() * 1000).toFixed()}" cy="${(next() * 586).toFixed()}" r="${(0.7 + next() * 1.2).toFixed(1)}" fill="#8f7ac8" opacity="${(0.25 + next() * 0.5).toFixed(2)}"/>`
   const old = [[916, 130, 17], [880, 300, 12], [924, 450, 19]] as const
@@ -187,7 +190,7 @@ function violet(v: View) {
     s += i < v.files ? `<circle class="${fresh(i, v.was.files, 'pop')}" ${at(x, y)} cx="${x}" cy="${y}" r="9" fill="#e6dcff"/>` : hole(x, y, '#7d5fd0')
   })
   if (isWon(v) && !isWon(v.was)) s += moons.map(([x, y]) => ping(x, y, 30, '#c9f25a')).join('') + ping(240, 258, 110, '#c9f25a')
-  return `${s}</g>`
+  return `${s}</g></g>`
 }
 
 /** How high the sun is, 0 to 1. */
@@ -205,24 +208,32 @@ function sunrise(v: View) {
   const from = low(dawn(v.was), v.was.isBroken)
   const to = low(up, v.isBroken)
   const glow = (0.25 + 0.75 * up).toFixed(2)
-  let s = '<rect width="1000" height="586" fill="#241223"/><g class="l">'
+  let s = `<rect width="1000" height="586" fill="#241223"/>${SEEN}<g class="l">`
   stars.forEach(([x, y], i) => {
     s += i < v.files ? spark(x, y, 15, '#ffd9b8', fresh(i, v.was.files, 'pop')) : hole(x, y, '#7a4c74')
   })
   if (isWon(v) && !isWon(v.was)) s += stars.map(([x, y]) => ping(x, y, 30, '#ffc14a')).join('')
-  s += `</g><g class="${from !== to ? 'slide' : ''}" style="--from:${from};transform:translateY(${to})">`
+  s += `</g></g><g class="${from !== to ? 'slide' : ''}" style="--from:${from};transform:translateY(${to})">`
   for (const [r, c] of [[3560, '#30162f'], [3527, '#421838'], [3496, '#5c1b40'], [3474, '#8a2344']] as const) s += `<circle cx="500" cy="4000" r="${r}" fill="${c}" opacity="${glow}"/>`
-  s += `<circle cx="500" cy="4000" r="3467" fill="#ff7a48" opacity="${glow}"/><circle cx="500" cy="4000" r="3461" fill="#3b1140"/><g class="low">`
+  s += `<circle cx="500" cy="4000" r="3467" fill="#ff7a48" opacity="${glow}"/><circle cx="500" cy="4000" r="3461" fill="#3b1140"/>${SEEN}<g class="low">`
   if (v.isBroken) {
     const g = (x: number, d = 0) => (ground(x) + d).toFixed(1)
     s += `<g class="${v.was.isBroken ? '' : 'crater'}"><path d="M178 ${g(178)}l16 5 9 11 20 5 14-8 12-9 20-3-6 12-22 14-38 1-20-13z" fill="#1c0716"/><path d="M190 ${g(190, 4)}l12 12 21 5 20-13 10-5M210 ${g(210, 22)}l-14 9M236 ${g(236, 18)}l17 7" fill="none" stroke="#ff7a2e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M202 ${g(202, 15)}l21 5 14-9" fill="none" stroke="#ffe48a" stroke-width="2" stroke-linecap="round"/></g>`
   }
   s += '</g><g class="far">'
   for (const [i, x] of [772, 806, 840].entries()) if (i < v.shipped) s += flag(x, '#4be39b')
-  return `${s}</g></g>`
+  return `${s}</g></g></g>`
 }
 
 export const isWon = (v: Progress) => v.tests >= 1 && !v.isBroken
+
+/** Worth a look: the tests all pass, something broke, or it works again. */
+export const isMoment = (v: View) => (isWon(v) && !isWon(v.was)) || v.isBroken !== v.was.isBroken
+
+/** Opens the group of details that must not stay behind the words. */
+const SEEN = '<g class="seen">'
+// A blast played by the app starts about a second and a half after the drawing.
+const WITH_BLAST = '.seen{animation-delay:6s}.gone{animation-delay:1.5s;animation-fill-mode:both}.bit,.drift{animation-delay:1.76s}.late,.crater{animation-delay:1.9s!important}'
 
 /** A small rocket going up: seen where the full launch cannot play. */
 const liftoff = (c: string) => {
@@ -237,5 +248,5 @@ const TRAIL = { atlas: '#5fd3c0', violet: '#c9f25a', sunrise: '#ffe3d2' }
  * The background as an SVG document. `side` keeps the drawing in view on a tall
  * phone, where a centered one would be cut off.
  */
-export const sceneSvg = (skin: SkinId, v: View, options: { isLaunching?: boolean; side?: boolean } = {}) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 586" preserveAspectRatio="${options.side ? 'xMinYMax' : 'xMidYMax'} slice"><style>${CSS}${options.side ? '' : FIT}.crater{animation:late .2s .55s both}</style>${DRAW[skin](v)}${options.isLaunching ? liftoff(TRAIL[skin]) : ''}</svg>`
+export const sceneSvg = (skin: SkinId, v: View, options: { isLaunching?: boolean; isBlast?: boolean; side?: boolean } = {}) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 586" preserveAspectRatio="${options.side ? 'xMinYMax' : 'xMidYMax'} slice"><style>${CSS}${options.side ? '' : FIT}.crater{animation:late .2s .55s both}${options.isBlast ? WITH_BLAST : isMoment(v) ? '' : '.seen{display:none}'}</style>${DRAW[skin](v)}${options.isLaunching ? liftoff(TRAIL[skin]) : ''}</svg>`

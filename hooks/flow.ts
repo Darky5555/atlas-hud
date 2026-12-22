@@ -35,8 +35,10 @@ export async function readRow($: EngineInterface) {
   return { look: await read($, look), line: { isLive: true, ...now }, usage: await read($, usage), others: await read($, others) }
 }
 
-const SHIP_MS = 8600
-const BUG_MS = 5600
+// How long each stays up. The launch runs 8.4 seconds and the blast 2.7, and
+// both end clear; the app needs up to 4 more to get one started.
+const SHIP_MS = 13_000
+const BUG_MS = 8000
 const POLL_MS = 15_000
 /** A row this old comes from a session that never said goodbye. */
 const STALE_MS = 24 * 3_600_000

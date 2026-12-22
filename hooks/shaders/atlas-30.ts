@@ -180,7 +180,7 @@ function tone(c: vec3): vec3 {
 }
 
 function shown(): number {
-  return ss(0, 0.35, time) * ss(8.35, 7.6, time)
+  return ss(0, 0.35, time) * ss(8.4, 7.5, time)
 }
 
 function shrink(u: number): number {
