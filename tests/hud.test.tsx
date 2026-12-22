@@ -192,6 +192,20 @@ test('/skin launch and bug only play: the job stays as it was', async ($, on) =>
   }
 })
 
+test('the app takes the wrapping round its own step row', async $ => {
+  // No stand-in here: the app's real row is in the tree, and it refuses some props around it.
+  for (const surface of ['desktop', 'mobile', 'vscode'] as const) {
+    for (const isRunning of [true, false]) {
+      const ui = await $.ui.mount({
+        plugin: 'atlas-hud', component: 'ToolUse', requestId: 'u2', surface,
+        props: { tool_use_id: 'u2', tool: 'Read', input: { file_path: '/a.ts' }, isRunning, isErrored: false, isInterrupted: false },
+      })
+      expect((await ui.find({ type: 'Svg' }))?.props.alt).toBe('Reading')
+      await ui.unmount()
+    }
+  }
+})
+
 test('a step keeps its own row, with an icon beside it off the terminal', async ($, on) => {
   world(on)
   for (const surface of ['desktop', 'mobile', 'vscode', 'terminal'] as const) {

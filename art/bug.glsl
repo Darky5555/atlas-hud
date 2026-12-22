@@ -17,7 +17,7 @@ vec3 burn(float h) {
 float unit() { return max(size.x / 1000.0, size.y / 586.0) / size.y; }
 vec2 place() {
   float A = size.x / size.y, a = clamp(floor(A * 20.0) / 20.0, 0.4, 2.8), side = max(0.0, 500.0 - 293.0 * a), top = kind > 1.5 ? 0.0 : 0.5 * max(0.0, 586.0 - 1000.0 / a);
-  return vec2(A * 0.5 + (x - 500.0 - side) * unit(), 1.0 + (y + top - 586.0) * unit());
+  return vec2(A * 0.5 + (x - 500.0 + side) * unit(), 1.0 + (y + top - 586.0) * unit());
 }
 float since() { return time - (kind > 1.5 ? 0.5 : 0.0); }
 

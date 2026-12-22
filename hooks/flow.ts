@@ -276,7 +276,7 @@ async function tell($: EngineInterface, state: JobState, text?: string) {
   const key = `job:${await $.session.id()}`
   const old = (await $.store.get(key)) as (Job & { about?: string }) | undefined
   const job: Job = { name: old?.name ?? base(await $.session.root()), state, at: await $.clock.now() }
-  const about = text === undefined || text.startsWith('/') ? old?.about : text.replace(/\s+/g, ' ').trim().split(' ').slice(0, 4).join(' ')
+  const about = text === undefined || /^\s*[/<]/.test(text) ? old?.about : text.replace(/\s+/g, ' ').trim().split(' ').slice(0, 4).join(' ')
   await $.store.set(key, about ? { ...job, about } : job)
 }
 

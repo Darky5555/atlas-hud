@@ -75,7 +75,7 @@ function unit(): number {
 
 function place(): vec2 {
   let A = size.x / size.y, a = clamp(floor(A * 20) / 20, 0.4, 2.8), side = max(0, 500 - 293 * a), top = set.kind > 1.5 ? 0 : 0.5 * max(0, 586 - 1000 / a)
-  return vec2(A * 0.5 + (set.x - 500 - side) * unit(), 1 + (set.y + top - 586) * unit())
+  return vec2(A * 0.5 + (set.x - 500 + side) * unit(), 1 + (set.y + top - 586) * unit())
 }
 
 function since(): number {

@@ -144,7 +144,7 @@ export const register: Register = on => {
     return (
       <el.Box flexDirection="row" alignItems="flex-start" gap={1}>
         <Icon el={el} name={name} size={20} isLive={e.props.isRunning} />
-        <el.Box flexDirection="column" flexGrow={1} minWidth={0}>
+        <el.Box flexDirection="column" flexGrow={1}>
           {row}
         </el.Box>
       </el.Box>
