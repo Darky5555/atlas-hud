@@ -65,17 +65,19 @@ const themeOf = (id: SkinId) => {
 /** What the app would refuse to paint, for the tests. */
 export const skinProblems = (id: SkinId) => themeOf(id).problems.filter(l => l.startsWith("Desktop won't paint"))
 
+// The app lays its glass over the whole chat, not only its side bars: any blur
+// here smears the background and the launches.
 /** The colors alone: what a build that takes no `style` gets. */
 export const plainLook = (id: SkinId): ThemeSetArgs => ({
   colors: themeOf(id).theme,
   overrideColorScheme: 'dark',
-  backdrop: { scene: id, glass: { blur: 14, tint: SKINS[id].page, opacity: 0.55 } },
+  backdrop: { scene: id, glass: { blur: 0, tint: SKINS[id].page, opacity: 0.25 } },
 })
 
-/** The whole look. Words sit on a nearly solid ground, so a launch behind them never hides them. */
+/** The whole look. Words sit on a dark ground, thin enough to see a launch through and thick enough to read over one. */
 export const fullLook = (id: SkinId): ThemeSetArgs => {
   const p = SKINS[id]
-  const ground: Hex = `${p.win}e0`
+  const ground: Hex = `${p.win}99`
   return {
     ...plainLook(id),
     style: {

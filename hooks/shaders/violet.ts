@@ -58,9 +58,27 @@ function shown(): number {
   return ss(0, 0.5, time) * ss(8.35, 7.6, time)
 }
 
+// The part of the window the chat fills, left to right, 0 to 1. The prompt box
+// sits in its middle, so where the two ends do not add up, a panel is open
+// beside the chat, solid, and the scene keeps clear of it.
+function pane(): vec2 {
+  let l = composer.x + composer.z - 1
+  return l < -0.02 ? vec2(composer.x - 0.01, composer.z + 0.01) : vec2(max(l, 0), 1)
+}
+
+function across(k: number, A: number): number {
+  let p = pane()
+  return mix(p.x, p.y, k) * A
+}
+
+// Where the scene's main thing stands: beside the words if there is room, else behind them.
+function spotX(A: number): number {
+  let r = composer.z, room = pane().y - r
+  return A < 0.9 ? 0.5 * A : r > 0.3 && room > 0.12 ? min((r + 1) * 0.5, 0.9) * A : across(0.76, A)
+}
+
 function hole(): vec2 {
-  let A = size.x / size.y, r = composer.z
-  return vec2(A < 0.9 ? 0.5 * A : r > 0.3 && r < 0.86 ? min((r + 1) * 0.5, 0.9) * A : 0.82 * A, 0.4)
+  return vec2(spotX(size.x / size.y), 0.4)
 }
 
 function lean(q: vec2): vec2 {

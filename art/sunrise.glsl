@@ -4,8 +4,15 @@
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
 float puff(vec2 p) { return 0.6 * (1.0 - abs(2.0 * cloud_at(p / 8.0).x - 1.0)) + 0.4 * (1.0 - abs(2.0 * cloud_at(p / 4.0 + 0.31).y - 1.0)); }
 float shown() { return ss(0.0, 0.4, time) * ss(8.35, 7.6, time); }
-float sunX(float A) { float r = composer.z; return A < 0.9 ? 0.5 * A : r > 0.3 && r < 0.86 ? min((r + 1.0) * 0.5, 0.9) * A : 0.82 * A; }
-vec2 path(float u, float A) { vec2 a = vec2(0.085 * A, 0.93), b = vec2(0.13 * A, 0.26), e = vec2(0.60 * A, -0.30); return mix(mix(a, b, u), mix(b, e, u), u); }
+// The part of the window the chat fills, left to right, 0 to 1. The prompt box
+// sits in its middle, so where the two ends do not add up, a panel is open
+// beside the chat, solid, and the scene keeps clear of it.
+vec2 pane() { float l = composer.x + composer.z - 1.0; return l < -0.02 ? vec2(composer.x - 0.01, composer.z + 0.01) : vec2(max(l, 0.0), 1.0); }
+float across(float k, float A) { vec2 p = pane(); return mix(p.x, p.y, k) * A; }
+// Where the scene's main thing stands: beside the words if there is room, else behind them.
+float spotX(float A) { float r = composer.z, room = pane().y - r; return A < 0.9 ? 0.5 * A : r > 0.3 && room > 0.12 ? min((r + 1.0) * 0.5, 0.9) * A : across(0.76, A); }
+float sunX(float A) { return spotX(A); }
+vec2 path(float u, float A) { vec2 a = vec2(across(0.085, A), 0.93), b = vec2(across(0.13, A), 0.26), e = vec2(across(0.60, A), -0.30); return mix(mix(a, b, u), mix(b, e, u), u); }
 float flown() { return pow(clamp((time - 1.5) / 5.0, 0.0, 1.0), 1.45) * 1.04; }
 float dawnAt() { return ss(0.4, 4.2, time); }
 float sunUp() { return mix(-0.10, 0.115, ss(0.6, 5.6, time)); }

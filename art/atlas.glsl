@@ -41,16 +41,23 @@ float light() { return thrust() * (1.0 - 0.3 * ss(5.0, 6.5, time)) * ss(7.1, 6.5
 float aurora() { return ss(4.0, 5.5, time); }
 float spread() { return time < 1.0 ? 0.0 : 1.0 - exp((1.0 - time) * 1.05); }
 // Beside the conversation where there is room, else to the right.
-float padX(float A) { float r = composer.z; return A < 0.9 ? 0.5 * A : r > 0.3 && r < 0.86 ? min((r + 1.0) * 0.5, 0.9) * A : 0.84 * A; }
+// The part of the window the chat fills, left to right, 0 to 1. The prompt box
+// sits in its middle, so where the two ends do not add up, a panel is open
+// beside the chat, solid, and the scene keeps clear of it.
+vec2 pane() { float l = composer.x + composer.z - 1.0; return l < -0.02 ? vec2(composer.x - 0.01, composer.z + 0.01) : vec2(max(l, 0.0), 1.0); }
+float across(float k, float A) { vec2 p = pane(); return mix(p.x, p.y, k) * A; }
+// Where the scene's main thing stands: beside the words if there is room, else behind them.
+float spotX(float A) { float r = composer.z, room = pane().y - r; return A < 0.9 ? 0.5 * A : r > 0.3 && room > 0.12 ? min((r + 1.0) * 0.5, 0.9) * A : across(0.76, A); }
+float padX(float A) { return spotX(A); }
 
 // ---------- the way it flies: one arc, up and over ----------
 vec2 arc(float u, float A, float ex) {
   float v = 1.0 - u;
-  return v * v * v * vec2(ex, 0.68) + 3.0 * v * v * u * vec2(ex, 0.02) + 3.0 * v * u * u * vec2(0.62 * A, 0.0) + u * u * u * vec2(0.13 * A, 0.15);
+  return v * v * v * vec2(ex, 0.68) + 3.0 * v * v * u * vec2(ex, 0.02) + 3.0 * v * u * u * vec2(across(0.62, A), 0.0) + u * u * u * vec2(across(0.13, A), 0.15);
 }
 vec2 along(float u, float A, float ex) {
   float v = 1.0 - u;
-  return v * v * vec2(0.0, -0.66) + 2.0 * v * u * vec2(0.62 * A - ex, -0.02) + u * u * vec2(-0.49 * A, 0.15);
+  return v * v * vec2(0.0, -0.66) + 2.0 * v * u * vec2(across(0.62, A) - ex, -0.02) + u * u * vec2(across(0.13, A) - across(0.62, A), 0.15);
 }
 float flown() { float s = clamp((time - 3.9) / 3.1, 0.0, 1.0); return s * s * (3.0 - 2.0 * s); }
 vec3 burn(float h) {
@@ -240,7 +247,7 @@ float shine(float since) { return since < 0.0 ? 0.0 : 0.35 + 0.95 * exp(-since *
 
 
 // ---------- everything soft, drawn small ----------
-//@buffer sky { scale: 0.33 }
+//@buffer sky { scale: 0.32 }
 vec4 fillSky(vec2 uv) {
   float A = size.x / size.y, cam = camera(), ex = padX(A), lit = light(), aur = aurora(), th = thrust(), grow = spread(), u0 = flown(), big = shrink(u0), pad = ss(1.7, 0.6, cam);
   vec2 p = vec2(uv.x * A, 1.0 - uv.y), at = place(A, ex);

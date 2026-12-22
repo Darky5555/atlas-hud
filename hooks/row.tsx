@@ -61,13 +61,13 @@ export const Row = ({
   const level = (p: number) => (p >= 90 ? bad : p >= 75 ? hot : (skin?.roles.accent ?? 'success'))
   const isText = surface === 'terminal'
   return (
-    <el.Box flexDirection="row" alignItems="center" justifyContent="space-between" gap={2} width="100%" height={isText ? 1 : 2}>
+    <el.Box flexDirection="row" alignItems="center" justifyContent="space-between" gap={2} width="100%">
       <el.Box flexDirection="row" alignItems="center" gap={1} flexShrink={1} minWidth={0}>
         <Icon el={el} name={line.icon} size={24} isLive={line.isLive} />
         <el.Text weight="semibold" color={tone} wrap="truncate-end">
           {line.text}
         </el.Text>
-        {line.sub && columns >= 60 ? (
+        {line.sub && columns >= 40 ? (
           <el.Text color={soft} wrap="truncate-end">
             {line.sub}
           </el.Text>
@@ -89,7 +89,7 @@ export const Row = ({
           <el.Box flexDirection="row" alignItems="center" gap={1}>
             {isText || i > 0 ? null : <Gauge el={el} percent={l.percentUsed} color={level(l.percentUsed)} track={skin?.menu ?? 'promptBorder'} />}
             <el.Text tabular color={l.percentUsed >= 75 ? level(l.percentUsed) : soft}>
-              {limitText(l, now, columns >= 80 && i === 0)}
+              {limitText(l, now, i === 0 && columns >= (near.length > 0 ? 96 : 50))}
             </el.Text>
           </el.Box>
         ))}

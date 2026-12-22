@@ -4,7 +4,14 @@
 //@use noise
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
 float shown() { return ss(0.0, 0.5, time) * ss(8.35, 7.6, time); }
-vec2 hole() { float A = size.x / size.y, r = composer.z; return vec2(A < 0.9 ? 0.5 * A : r > 0.3 && r < 0.86 ? min((r + 1.0) * 0.5, 0.9) * A : 0.82 * A, 0.40); }
+// The part of the window the chat fills, left to right, 0 to 1. The prompt box
+// sits in its middle, so where the two ends do not add up, a panel is open
+// beside the chat, solid, and the scene keeps clear of it.
+vec2 pane() { float l = composer.x + composer.z - 1.0; return l < -0.02 ? vec2(composer.x - 0.01, composer.z + 0.01) : vec2(max(l, 0.0), 1.0); }
+float across(float k, float A) { vec2 p = pane(); return mix(p.x, p.y, k) * A; }
+// Where the scene's main thing stands: beside the words if there is room, else behind them.
+float spotX(float A) { float r = composer.z, room = pane().y - r; return A < 0.9 ? 0.5 * A : r > 0.3 && room > 0.12 ? min((r + 1.0) * 0.5, 0.9) * A : across(0.76, A); }
+vec2 hole() { return vec2(spotX(size.x / size.y), 0.40); }
 vec2 lean(vec2 q) { return vec2(0.965 * q.x - 0.26 * q.y, 0.26 * q.x + 0.965 * q.y); }
 // Follows one ray past the hole. Keeps where it first (or next) meets the disk,
 // how it leaves, and whether it falls in.
