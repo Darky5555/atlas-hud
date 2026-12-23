@@ -1,12 +1,12 @@
-// The background: one drawing per skin that shows how far the job is. Files
-// read light the small stars, changes join them up, passing tests fill the
-// rest, and a failing test breaks it. A drawing is a whole SVG document, made
-// again only when the job moves on, so what is new since the last one (`was`)
-// is what moves, once. The drawing lies behind the words, so its details show
-// for a big moment only (see `isMoment`) and then fade: between moments the
-// background is one plain color.
+// The background: one world per skin (hooks/stills.ts), lit a little more as the
+// job gets further. It lies behind words all day, so it is still and dark. For a
+// big moment (see `isMoment`) a small map of the job shows over it: files read
+// light the stars, changes join them, passing tests fill the rest, and a failing
+// test breaks it. Then it goes. What is new since the last drawing (`was`) is
+// what moves, once.
 
 import type { Progress, SkinId } from '../types'
+import { STILLS } from './stills'
 
 export type { Progress, SkinId }
 
@@ -22,17 +22,20 @@ export const EMPTY: Progress = { files: 0, edits: 0, tests: 0, isBroken: false }
 
 type P = readonly [number, number]
 const MAPS: readonly (readonly [P, P, P, P])[] = [
-  [[190, 420], [248, 325], [190, 225], [250, 120]],
-  [[245, 425], [186, 335], [258, 235], [202, 112]],
-  [[194, 430], [260, 350], [202, 262], [232, 128]],
+  [[190, 243], [248, 180], [190, 115], [250, 45]],
+  [[245, 246], [186, 187], [258, 121], [202, 40]],
+  [[194, 250], [260, 197], [202, 139], [232, 51]],
 ]
 const PLANET = 2
 export const mapOf = (job: number) => MAPS[job % MAPS.length] ?? MAPS[0]!
 
+/** Where a bug hits the clouds of Sunrise. */
+const STRIKE = [222, 462] as const
+
 /** Where a bug goes off, in the drawing's own units, and how big the thing was. */
 export const bugAt = (skin: SkinId, job: number) => {
-  if (skin === 'violet') return { kind: 1, x: 240, y: 258, wide: 46 }
-  if (skin === 'sunrise') return { kind: 2, x: 222, y: 564, wide: 36 }
+  if (skin === 'violet') return { kind: 1, x: 200, y: 129, wide: 24 }
+  if (skin === 'sunrise') return { kind: 2, x: STRIKE[0], y: STRIKE[1], wide: 36 }
   const [x, y] = mapOf(job)[PLANET]!
   return { kind: 0, x, y, wide: 33 }
 }
@@ -119,14 +122,7 @@ const fresh = (i: number, was: number, k: string) => (i >= was ? k : '')
 
 function atlas(v: View) {
   const map = mapOf(v.job)
-  const polar = (r: number, deg: number) => {
-    const a = (deg * Math.PI) / 180
-    return `${(500 + r * Math.sin(a)).toFixed(1)} ${(1700 - r * Math.cos(a)).toFixed(1)}`
-  }
-  let s = `<rect width="1000" height="586" fill="#0f1521"/>${SEEN}<g fill="none" stroke="#1a2537" stroke-width="1.5">`
-  for (const r of [1220, 1330, 1440, 1550, 1660]) s += `<circle cx="500" cy="1700" r="${r}"/>`
-  for (let i = 0; i < 11; i++) s += `<path d="M${polar(1100, -25 + i * 5)}L${polar(1760, -25 + i * 5)}"/>`
-  s += '</g>'
+  let s = ''
   const old: readonly (readonly P[])[] = [[[942, 112], [888, 164], [930, 222]], [[878, 268], [938, 312], [896, 372]], [[940, 428], [882, 452], [920, 512]]]
   s += '<g class="r">'
   for (const p of old.slice(0, v.shipped)) {
@@ -154,16 +150,20 @@ function atlas(v: View) {
   }
   if (isWon(v) && !isWon(v.was)) s += map.map(([x, y], i) => ping(x, y, i === PLANET ? 70 : 30, i === PLANET ? '#5fd3c0' : '#f0c84a')).join('')
   s += '</g>'
-  // The pay strip along the top: one block per thirtieth of the tests.
+  return s
+}
+
+/** The pay strip along the top: one block per thirtieth of the tests. */
+function strip(v: View, canMove: boolean) {
   const lit = Math.round(v.tests * 30)
   const had = Math.round(v.was.tests * 30)
-  let strip = ''
+  let s = ''
   for (let i = 0; i < 30; i++) {
     const isLit = i < lit
     const isBad = v.isBroken && i === Math.min(lit, 29)
-    strip += `<rect class="${isLit ? fresh(i, had, 'late') : ''}" x="${(i * 33.4).toFixed(1)}" width="31.4" height="5" fill="${isBad ? '#ff5e4d' : isLit ? PAY[Math.min(5, Math.floor(i / 5))] : '#2b3a56'}"${isLit || isBad ? '' : ' opacity=".45"'}/>`
+    s += `<rect class="${canMove && isLit ? fresh(i, had, 'late') : ''}" x="${(i * 33.4).toFixed(1)}" width="31.4" height="4" fill="${isBad ? '#ff5e4d' : isLit ? PAY[Math.min(5, Math.floor(i / 5))] : '#2b3a56'}"${isLit || isBad ? '' : ' opacity=".45"'}/>`
   }
-  return `${s}</g><g class="t">${strip}</g>`
+  return `<g class="t">${s}</g>`
 }
 
 function violet(v: View) {
@@ -172,13 +172,11 @@ function violet(v: View) {
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${a}"/><ellipse cx="${x}" cy="${y}" rx="${r * 1.75}" ry="${(r * 0.42).toFixed(1)}" fill="none" stroke="${b}" stroke-width="3" transform="rotate(-15 ${x} ${y})"/>`
   const bands = `<path d="M185 236q28-9 55 0t55 0v14q-28 9-55 0t-55 0zM185 272q28-7 55 0t55 0v12q-28 7-55 0t-55 0z" fill="#7d57e8"/>`
   const hoop = `<ellipse rx="84" ry="21" fill="none" stroke="#463279" stroke-width="7"/>${v.tests > 0 ? `<ellipse class="${v.tests > v.was.tests ? 'late' : ''}" pathLength="1" rx="84" ry="21" fill="none" stroke="${v.isBroken ? '#ff5e4d' : '#c9f25a'}" stroke-width="7" stroke-dasharray="${v.tests.toFixed(3)} 2"/>` : ''}`
-  let s = `<rect width="1000" height="586" fill="#1b1133"/>${SEEN}`
-  const next = random(23)
-  for (let i = 0; i < 40; i++) s += `<circle cx="${(next() * 1000).toFixed()}" cy="${(next() * 586).toFixed()}" r="${(0.7 + next() * 1.2).toFixed(1)}" fill="#8f7ac8" opacity="${(0.25 + next() * 0.5).toFixed(2)}"/>`
-  const old = [[916, 130, 17], [880, 300, 12], [924, 450, 19]] as const
+  let s = ''
+  const old = [[916, 196, 17], [880, 300, 12], [924, 450, 19]] as const
   s += '<g class="r">'
   for (const [x, y, r] of old.slice(0, v.shipped)) s += ball(x, y, r, '#5b3fa6', '#7d5fd0')
-  s += `</g><g class="l"><clipPath id="c"><circle cx="240" cy="258" r="46"/></clipPath><clipPath id="h"><rect x="-120" y="0" width="240" height="60"/></clipPath><g transform="translate(240 258) rotate(-15)">${hoop}</g>`
+  s += `</g><g class="l"><g transform="translate(90 10) scale(.46)"><clipPath id="c"><circle cx="240" cy="258" r="46"/></clipPath><clipPath id="h"><rect x="-120" y="0" width="240" height="60"/></clipPath><g transform="translate(240 258) rotate(-15)">${hoop}</g>`
   const drop = (n: number) => `${((1 - n / 3) * 96).toFixed()}px`
   const body = `<circle cx="240" cy="258" r="46" fill="#2a1c4c"/><g clip-path="url(#c)"><g class="${v.edits !== v.was.edits ? 'slide' : ''}" style="--from:${drop(v.was.edits)};transform:translateY(${drop(v.edits)})"><rect x="185" y="206" width="110" height="110" fill="#a584ff"/>${bands}</g></g><circle cx="240" cy="258" r="46" fill="none" stroke="#7d5fd0" stroke-width="2.5"/>`
   if (v.isBroken) {
@@ -193,36 +191,28 @@ function violet(v: View) {
   return `${s}</g></g>`
 }
 
-/** How high the sun is, 0 to 1. */
-const dawn = (v: Progress) => (v.files / 4) * 0.15 + (v.edits / 3) * 0.3 + v.tests * 0.55
+/** How far the job is, 0 to 1. */
+const far = (v: Progress) => (v.files / 4) * 0.15 + (v.edits / 3) * 0.3 + v.tests * 0.55
 
 function sunrise(v: View) {
-  const stars: readonly P[] = [[178, 132], [248, 190], [194, 272], [260, 340]]
-  const ground = (x: number) => 4000 - Math.sqrt(3467 ** 2 - (x - 500) ** 2)
-  const flag = (x: number, c: string) => {
-    const y = ground(x)
-    return `<path d="M${x} ${y.toFixed(1)}v-34" stroke="#fff6ef" stroke-width="3" stroke-linecap="round"/><path d="M${x + 1} ${(y - 34).toFixed(1)}c8-4 13 4 24 0v15c-11 4-16-4-24 0z" fill="${c}"/>`
-  }
-  const up = dawn(v)
-  const low = (d: number, isBroken: boolean) => `${((1 - d) * 28 + (isBroken ? 22 : 0)).toFixed(1)}px`
-  const from = low(dawn(v.was), v.was.isBroken)
-  const to = low(up, v.isBroken)
-  const glow = (0.25 + 0.75 * up).toFixed(2)
-  let s = `<rect width="1000" height="586" fill="#241223"/>${SEEN}<g class="l">`
+  const stars: readonly P[] = [[178, 92], [248, 140], [194, 206], [260, 262]]
+  let s = '<g class="l">'
   stars.forEach(([x, y], i) => {
-    s += i < v.files ? spark(x, y, 15, '#ffd9b8', fresh(i, v.was.files, 'pop')) : hole(x, y, '#7a4c74')
+    s += i < v.files ? spark(x, y, 15, '#ffd9b8', fresh(i, v.was.files, 'pop')) : hole(x, y, '#b0708c')
   })
   if (isWon(v) && !isWon(v.was)) s += stars.map(([x, y]) => ping(x, y, 30, '#ffc14a')).join('')
-  s += `</g></g><g class="${from !== to ? 'slide' : ''}" style="--from:${from};transform:translateY(${to})">`
-  for (const [r, c] of [[3560, '#30162f'], [3527, '#421838'], [3496, '#5c1b40'], [3474, '#8a2344']] as const) s += `<circle cx="500" cy="4000" r="${r}" fill="${c}" opacity="${glow}"/>`
-  s += `<circle cx="500" cy="4000" r="3467" fill="#ff7a48" opacity="${glow}"/><circle cx="500" cy="4000" r="3461" fill="#3b1140"/>${SEEN}<g class="low">`
+  s += '</g><g class="low">'
   if (v.isBroken) {
-    const g = (x: number, d = 0) => (ground(x) + d).toFixed(1)
-    s += `<g class="${v.was.isBroken ? '' : 'crater'}"><path d="M178 ${g(178)}l16 5 9 11 20 5 14-8 12-9 20-3-6 12-22 14-38 1-20-13z" fill="#1c0716"/><path d="M190 ${g(190, 4)}l12 12 21 5 20-13 10-5M210 ${g(210, 22)}l-14 9M236 ${g(236, 18)}l17 7" fill="none" stroke="#ff7a2e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M202 ${g(202, 15)}l21 5 14-9" fill="none" stroke="#ffe48a" stroke-width="2" stroke-linecap="round"/></g>`
+    // A hole burned in the clouds.
+    const [x, y] = STRIKE
+    s += `<g class="${v.was.isBroken ? '' : 'crater'}"><ellipse cx="${x}" cy="${y}" rx="74" ry="17" fill="#ff7a2e" opacity=".16"/><ellipse cx="${x}" cy="${y}" rx="56" ry="12" fill="#ff7a2e" opacity=".3"/><path d="M${x - 44} ${y}c6-7 20-9 42-9s38 2 45 9c-5 5-20 9-44 9s-37-4-43-9z" fill="#1c0716"/><path d="M${x - 44} ${y}c6-7 20-9 42-9s38 2 45 9" fill="none" stroke="#ffb25c" stroke-width="2" stroke-linecap="round"/></g>`
   }
-  s += '</g><g class="far">'
-  for (const [i, x] of [772, 806, 840].entries()) if (i < v.shipped) s += flag(x, '#4be39b')
-  return `${s}</g></g></g>`
+  s += '</g><g class="r">'
+  // Jobs shipped: balloons already up.
+  for (const [x, y, k] of ([[934, 120, 1], [884, 206, 0.8], [946, 286, 0.62]] as const).slice(0, v.shipped)) {
+    s += `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-22c13 0 20 9 20 19 0 12-11 19-15 27H-5C-9 16-20 9-20-3c0-10 7-19 20-19z" fill="#c9506a"/><path d="M0-22c6 0 9 9 9 19 0 12-5 19-7 27h-4c-2-8-7-15-7-27 0-10 3-19 9-19z" fill="#ffb07a"/><path d="M-4 30h8v6h-8z" fill="#7a3b4a"/></g>`
+  }
+  return `${s}</g>`
 }
 
 export const isWon = (v: Progress) => v.tests >= 1 && !v.isBroken
@@ -230,8 +220,6 @@ export const isWon = (v: Progress) => v.tests >= 1 && !v.isBroken
 /** Worth a look: the tests all pass, something broke, or it works again. */
 export const isMoment = (v: View) => (isWon(v) && !isWon(v.was)) || v.isBroken !== v.was.isBroken
 
-/** Opens the group of details that must not stay behind the words. */
-const SEEN = '<g class="seen">'
 // A blast played by the app starts about a second and a half after the drawing.
 const WITH_BLAST = '.seen{animation-delay:6s}.gone{animation-delay:1.5s;animation-fill-mode:both}.bit,.drift{animation-delay:1.76s}.late,.crater{animation-delay:1.9s!important}'
 
@@ -242,11 +230,20 @@ const liftoff = (c: string) => {
 }
 
 const DRAW = { atlas, violet, sunrise }
+/** Laid over each world so the quiet grey words hold 4.5:1 on it: how thick was measured, not guessed. */
+const VEIL = { atlas: ['#0b111c', 0.46], violet: ['#140b27', 0.5], sunrise: ['#1b0d1b', 0.48] } as const
+const veil = (skin: SkinId) => `<rect width="1000" height="586" fill="${VEIL[skin][0]}" opacity="${VEIL[skin][1]}"/>`
 const TRAIL = { atlas: '#5fd3c0', violet: '#c9f25a', sunrise: '#ffe3d2' }
 
 /**
  * The background as an SVG document. `side` keeps the drawing in view on a tall
  * phone, where a centered one would be cut off.
  */
-export const sceneSvg = (skin: SkinId, v: View, options: { isLaunching?: boolean; isBlast?: boolean; side?: boolean } = {}) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 586" preserveAspectRatio="${options.side ? 'xMinYMax' : 'xMidYMax'} slice"><style>${CSS}${options.side ? '' : FIT}.crater{animation:late .2s .55s both}${options.isBlast ? WITH_BLAST : isMoment(v) ? '' : '.seen{display:none}'}</style>${DRAW[skin](v)}${options.isLaunching ? liftoff(TRAIL[skin]) : ''}</svg>`
+export const sceneSvg = (skin: SkinId, v: View, options: { isLaunching?: boolean; isBlast?: boolean; side?: boolean } = {}) => {
+  const { isLaunching = false, isBlast = false, side = false } = options
+  const isOpen = isBlast || isMoment(v)
+  // Between moments nothing in it moves, so the app paints it once.
+  const css = isOpen || isLaunching ? `${CSS}.crater{animation:late .2s .55s both}${isBlast ? WITH_BLAST : ''}` : ''
+  const light = (0.12 + 0.88 * far(v) * (v.isBroken ? 0.35 : 1)).toFixed(2)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 586" preserveAspectRatio="${side ? 'xMinYMax' : 'xMidYMax'} slice"><style>${css}${side ? '' : FIT}</style>${STILLS[skin].rest}<g opacity="${light}">${STILLS[skin].glow}</g>${veil(skin)}${STILLS[skin].front}${isOpen ? `<g class="seen">${DRAW[skin](v)}</g>` : ''}${skin === 'atlas' ? strip(v, isOpen) : ''}${isLaunching ? liftoff(TRAIL[skin]) : ''}</svg>`
+}

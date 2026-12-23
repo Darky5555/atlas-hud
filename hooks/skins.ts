@@ -25,15 +25,15 @@ type Palette = {
 
 export const SKINS: Record<SkinId, Palette> = {
   atlas: {
-    name: 'Career Atlas', page: '#0b101a', win: '#0f1521', box: '#1a2334', menu: '#202b40', ink: '#eef2f9', soft: '#aab6cc', muted: '#8f9cb5', me: '#17655c', hot: '#e8c15c',
+    name: 'Career Atlas', page: '#0b101a', win: '#0f1521', box: '#1a2334', menu: '#202b40', ink: '#eef2f9', soft: '#b6c1d5', muted: '#9fabc2', me: '#17655c', hot: '#e8c15c',
     roles: { accent: '#5fd3c0', danger: '#ff6b5c', success: '#48c79f', warning: '#e8c15c', pro: '#6cb6ff' },
   },
   violet: {
-    name: 'Ultraviolet', page: '#150d28', win: '#1b1133', box: '#291b49', menu: '#312156', ink: '#f6f2ff', soft: '#bfb1e0', muted: '#a797cc', me: '#5b36bd', hot: '#c9f25a',
+    name: 'Ultraviolet', page: '#150d28', win: '#1b1133', box: '#291b49', menu: '#312156', ink: '#f6f2ff', soft: '#c9bce8', muted: '#b4a5d6', me: '#5b36bd', hot: '#c9f25a',
     roles: { accent: '#a584ff', danger: '#ff6480', success: '#7fd86a', warning: '#ffc14a', pro: '#c9f25a' },
   },
   sunrise: {
-    name: 'Sunrise', page: '#1c0e1b', win: '#241223', box: '#331c31', menu: '#3d233a', ink: '#fff3f1', soft: '#cdb0c4', muted: '#b796ad', me: '#96245a', hot: '#ff9a5c',
+    name: 'Sunrise', page: '#1c0e1b', win: '#241223', box: '#331c31', menu: '#3d233a', ink: '#fff3f1', soft: '#d8bdcf', muted: '#c4a5ba', me: '#96245a', hot: '#ff9a5c',
     roles: { accent: '#ff8a5c', danger: '#ff5e6c', success: '#4bd39b', warning: '#ffc14a', pro: '#e58bd0' },
   },
 }

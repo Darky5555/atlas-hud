@@ -200,12 +200,25 @@ test('details stay behind the words for a big moment only', () => {
   const now = { files: 4, edits: 2, tests: 0.5, isBroken: false }
   const bad = { ...now, isBroken: true }
   for (const skin of ['atlas', 'violet', 'sunrise'] as const) {
-    const isPlain = (v: typeof now, was: typeof now) => sceneSvg(skin, { ...v, was, job: 0, shipped: 2 }).includes('.seen{display:none}')
+    const isPlain = (v: typeof now, was: typeof now) => sceneSvg(skin, { ...v, was, job: 0, shipped: 2 }).includes('class="seen"') === false
     expect(isPlain(now, { ...now, files: 1 })).toBe(true)
     expect(isPlain(bad, bad)).toBe(true)
     expect(isPlain(bad, now)).toBe(false)
     expect(isPlain({ ...now, tests: 1 }, now)).toBe(false)
   }
+})
+
+test('the map goes by itself once it has been seen', async ($, on) => {
+  const w = world(on)
+  await $.session.start(START)
+  const back = await $.ui.mount(BACK)
+  const isOpen = async () => String((await back.find({ type: 'Svg' }))?.props.source).includes('class="seen"')
+  expect(await isOpen()).toBe(false)
+  w.answer = { text: 'Tests  21 passed (21)' }
+  await $.tool.call({ tool: 'Bash', command: 'npm test' })
+  expect(await isOpen()).toBe(true)
+  await w.clock.advance(5300)
+  expect(await isOpen()).toBe(false)
 })
 
 test('the app takes the wrapping round its own step row', async $ => {

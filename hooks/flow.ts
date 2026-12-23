@@ -4,7 +4,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, SessionMeasureInput, SessionState, ToolCallInput, ToolCallResult, TurnCompleteInput } from 'claude-code'
 
 import type { Look, Scene, Show, Usage } from '../types'
-import { EMPTY, isWon } from './scene'
+import { EMPTY, isMoment, isWon } from './scene'
 import { fullLook, isSkin, plainLook } from './skins'
 import type { Call, Job, JobState, Limit, Line } from './work'
 import { after, base, doing, limitName, parseTests, pushTarget, shellKind, wrap } from './work'
@@ -39,6 +39,8 @@ export async function readRow($: EngineInterface) {
 // both end clear; the app needs up to 4 more to get one started.
 const SHIP_MS = 13_000
 const BUG_MS = 8000
+/** The map of the job fades out by then (`seen` in scene.ts). */
+const MOMENT_MS = 5200
 const POLL_MS = 15_000
 /** A row this old comes from a session that never said goodbye. */
 const STALE_MS = 24 * 3_600_000
@@ -228,6 +230,11 @@ export async function toolEnd($: EngineInterface, e: ToolCallInput, ran: ToolCal
       newJob()
     }
     if (out.show) await play($, out.show, false)
+    else if (isMoved && isMoment({ ...out.progress, was: before.now, job: before.job, shipped: before.shipped })) {
+      // The map goes once it has been seen, even on a screen that shows no motion.
+      const seen = out.progress
+      $.clock.after(MOMENT_MS, () => void guard($, 'end of a moment', () => update($, scene, v => (!v.isShipped && JSON.stringify(v.now) === JSON.stringify(seen) ? settle(v) : v))))
+    }
     if (out.line) {
       const said = out.line
       await update($, line, () => ({ ...said, isLive: true }))

@@ -2,7 +2,7 @@
 
 Skins for Claude Code's desktop app that show the work instead of just decorating it.
 
-- **The background is the job.** Files Claude reads light up stars, changes join them, passing tests fill in the rest. A failing test blows it up, and a fix puts it back together.
+- **The background is a place, lit by the job.** Career Atlas has mountains under an aurora, Ultraviolet a ringed planet, Sunrise a sea of clouds. It stays still and dark enough to read over, and gets brighter as the job gets closer to done. For a few seconds in a big moment a small map of the job shows on top: files read light up stars, passing tests fill in the rest, and a failing test blows it up.
 - **One row above the message box** says what Claude is doing in plain words, which other project needs you, and how much of your plan is left.
 - **A hand-drawn icon beside each step**, so you can skim a long answer by its left edge.
 - **A launch when you ship.** It plays behind the chat for about eight seconds, only after a push to `main` or a deploy went through.
@@ -48,4 +48,4 @@ claude plugin validate .
 claude plugin test .
 ```
 
-`hooks/register.tsx` says which part answers which event, `flow.ts` holds what happens, `work.ts` turns commands into plain words, `scene.ts` draws the background and `row.tsx` the row. The launches are written in `art/*.glsl`; `node art/build.mjs` turns them into `hooks/shaders/`, and `node art/preview.mjs > preview.html` plays them in a browser.
+`hooks/register.tsx` says which part answers which event, `flow.ts` holds what happens, `work.ts` turns commands into plain words, `scene.ts` draws the background and `row.tsx` the row. The three places are drawn by `node art/stills.mjs` into `hooks/stills.ts`. The launches are written in `art/*.glsl`; `node art/build.mjs` turns them into `hooks/shaders/`, and `node art/preview.mjs > preview.html` plays them in a browser.

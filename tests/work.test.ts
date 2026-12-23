@@ -107,7 +107,8 @@ test('every skin paints, and every drawing is one the app takes', async () => {
     for (const now of [EMPTY, { files: 4, edits: 3, tests: 0.7, isBroken: true }, { files: 4, edits: 3, tests: 1, isBroken: false }]) {
       for (let job = 0; job < 4; job++) {
         const svg = sceneSvg(skin, { ...now, was: EMPTY, job, shipped: 3 }, { isLaunching: true })
-        expect(svg.length < 55_000).toBe(true)
+        // The app leaves out a drawing of more than 131,072 characters, written out its own way.
+        expect(svg.length < 118_000).toBe(true)
         expect(/NaN|undefined|&/.test(svg)).toBe(false)
       }
     }
